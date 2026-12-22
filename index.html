@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Судоку</title>
+  <meta name="description" content="Судоку и Судоку Киллер: классика, три уровня сложности и киллер-судоку. Играй на iPhone как в приложении.">
+  <meta name="theme-color" content="#f4f5f7">
+  <meta name="color-scheme" content="light">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Судоку">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Иконки (SVG-спрайт) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20.5 6.5H9.2a2 2 0 0 0-1.5.7l-5.1 4.4a.6.6 0 0 0 0 .9l5.1 4.4a2 2 0 0 0 1.5.7h11.3a1 1 0 0 0 1-1v-9.1a1 1 0 0 0-1-1Z"/><path d="m12.5 9.5 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3S4.9 16 2.9 12.1C1.2 8.7 3 5.2 6.4 5.2c2 0 3.5 1.1 4.4 2.5.5.7.9 1.3 1.2 1.3s.7-.6 1.2-1.3c.9-1.4 2.4-2.5 4.4-2.5 3.4 0 5.2 3.5 3.5 6.9C19.1 16 12 20.3 12 20.3Z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></symbol>
+  </svg>
+
+  <div id="app">
+    <!-- ============ ПРИВЕТСТВЕННЫЙ ЭКРАН ============ -->
+    <section id="welcomeScreen" class="screen welcome" aria-labelledby="welcomeTitle">
+      <div class="welcome-inner">
+        <header class="welcome-header">
+          <div class="brand-tile" aria-hidden="true">
+            <span></span><span></span><span></span>
+            <span></span><span class="brand-accent"></span><span></span>
+            <span></span><span></span><span></span>
+          </div>
+          <h1 id="welcomeTitle">Судоку</h1>
+          <p class="welcome-subtitle">Выбери режим игры</p>
+        </header>
+
+        <button type="button" id="continueBtn" class="continue-card" hidden>
+          <span class="continue-icon" aria-hidden="true">
+            <svg class="icon icon-fill" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></svg>
+          </span>
+          <span class="continue-text">
+            <span class="continue-title">Продолжить партию</span>
+            <span id="continueMeta" class="continue-meta"></span>
+          </span>
+          <svg class="icon icon-stroke continue-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+        </button>
+
+        <div class="mode-list">
+          <button type="button" class="mode-card" data-mode="classic" aria-label="Играть в классическое судоку">
+            <span class="mode-preview" aria-hidden="true">
+              <svg class="preview-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="5" width="110" height="110" rx="11" fill="#ffffff" stroke="#1f2937" stroke-width="2.5"/>
+                <rect x="42" y="42" width="36" height="36" fill="#e8f0ff"/>
+                <path d="M42 5V115M78 5V115M5 42H115M5 78H115" fill="none" stroke="#c9cfd8" stroke-width="1.6"/>
+                <g text-anchor="middle" font-size="25" font-weight="700" fill="#111827">
+                  <text x="23.5" y="31.5">5</text>
+                  <text x="59.5" y="31.5">3</text>
+                  <text x="23.5" y="67.5">6</text>
+                  <text x="59.5" y="67.5" fill="#1a56db">4</text>
+                  <text x="59.5" y="103.5">9</text>
+                  <text x="95.5" y="103.5">8</text>
+                </g>
+              </svg>
+            </span>
+            <span class="mode-body">
+              <span class="mode-title">Классическое судоку</span>
+              <span class="mode-rules">Расставь цифры от 1 до 9 так, чтобы в строках, столбцах и блоках 3×3 они не повторялись. Каждая ошибка отнимает одну из трёх жизней.</span>
+              <span class="play-pill">Играть
+                <svg class="icon icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </span>
+            </span>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="killer" aria-label="Играть в судоку киллер">
+            <span class="mode-preview" aria-hidden="true">
+              <svg class="preview-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                <rect x="5" y="5" width="110" height="110" rx="11" fill="#ffffff" stroke="#1f2937" stroke-width="2.5"/>
+                <g fill="#e8f0ff">
+                  <rect x="5.5" y="5.5" width="36" height="36"/>
+                  <rect x="41.5" y="5.5" width="36" height="36"/>
+                  <rect x="5.5" y="41.5" width="36" height="36"/>
+                </g>
+                <path d="M42 5V115M78 5V115M5 42H115M5 78H115" fill="none" stroke="#c9cfd8" stroke-width="1.5"/>
+                <path d="M78 5V42M42 42V78M78 42V78M42 78V115M78 78V115M42 42H78M5 78H42M78 42H115M78 78H115" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <g text-anchor="middle" font-size="23" font-weight="600" fill="#1f2937">
+                  <text x="23.5" y="35">1</text>
+                  <text x="59.5" y="35">3</text>
+                  <text x="95.5" y="35">8</text>
+                  <text x="23.5" y="71">7</text>
+                  <text x="59.5" y="71">5</text>
+                  <text x="95.5" y="71">2</text>
+                  <text x="23.5" y="107">4</text>
+                  <text x="59.5" y="107">6</text>
+                  <text x="95.5" y="107">9</text>
+                </g>
+                <g font-size="11" font-weight="700" fill="#374151" text-anchor="start">
+                  <text x="8.5" y="17">11</text>
+                  <text x="44.5" y="53">11</text>
+                  <text x="80.5" y="17">10</text>
+                  <text x="8.5" y="89">4</text>
+                  <text x="80.5" y="89">9</text>
+                </g>
+              </svg>
+            </span>
+            <span class="mode-body">
+              <span class="mode-title">Судоку Киллер</span>
+              <span class="mode-rules">Сумма цифр в каждой области равна числу в её левом верхнем углу. Внутри области цифры не повторяются. Ошибка отнимает жизнь.</span>
+              <span class="play-pill">Играть
+                <svg class="icon icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="install-area">
+          <button type="button" id="installBtn" class="install-btn" hidden>Установить приложение</button>
+          <p id="iosInstallHint" class="install-hint" hidden>
+            <svg class="icon icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"></use></svg>
+            <span>Играть как приложение: <b>Поделиться</b> → <b>На экран «Домой»</b></span>
+          </p>
+        </div>
+
+        <p class="welcome-note">Время идёт с начала партии и останавливается, когда судоку решено</p>
+      </div>
+    </section>
+
+    <!-- ============ ЭКРАН ИГРЫ ============ -->
+    <section id="gameScreen" class="screen game" aria-labelledby="gameTitle" hidden>
+      <header class="game-header">
+        <button type="button" id="backBtn" class="icon-btn" aria-label="Ко всем режимам" title="Режимы">
+          <svg class="icon icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+        <div class="game-heading">
+          <h1 id="gameTitle">Судоку</h1>
+          <div id="gameMeta" class="game-meta">Среднее</div>
+        </div>
+        <div class="game-stats">
+          <div id="timer" class="timer" role="timer" aria-label="Время партии">00:00</div>
+          <div id="lives" class="lives" role="img" aria-label="Жизни: 3 из 3"></div>
+        </div>
+      </header>
+
+      <div id="difficultyRow" class="segmented" role="group" aria-label="Сложность">
+        <button type="button" class="seg-btn" data-difficulty="easy">Легко</button>
+        <button type="button" class="seg-btn" data-difficulty="medium">Среднее</button>
+        <button type="button" class="seg-btn" data-difficulty="hard">Сложно</button>
+      </div>
+      <div id="killerHint" class="killer-hint" hidden>Сумма в углу — сумма области, без повторов</div>
+
+      <main class="board-area">
+        <div id="board" class="board" role="grid" aria-label="Игровое поле судоку 9 на 9">
+          <div id="cells" class="cells"></div>
+          <svg class="board-lines" viewBox="0 0 9 9" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path id="cageDashed" class="line cage-dashed" vector-effect="non-scaling-stroke"></path>
+            <path id="gridThin" class="line grid-thin" vector-effect="non-scaling-stroke"></path>
+            <path id="gridThick" class="line grid-thick" vector-effect="non-scaling-stroke"></path>
+            <path id="cageSelected" class="line cage-selected" vector-effect="non-scaling-stroke"></path>
+          </svg>
+        </div>
+      </main>
+
+      <div id="numberPad" class="pad" role="group" aria-label="Ввод цифры">
+        <button type="button" class="key" data-digit="1" aria-label="Вписать 1">1</button>
+        <button type="button" class="key" data-digit="2" aria-label="Вписать 2">2</button>
+        <button type="button" class="key" data-digit="3" aria-label="Вписать 3">3</button>
+        <button type="button" class="key" data-digit="4" aria-label="Вписать 4">4</button>
+        <button type="button" class="key" data-digit="5" aria-label="Вписать 5">5</button>
+        <button type="button" class="key" data-digit="6" aria-label="Вписать 6">6</button>
+        <button type="button" class="key" data-digit="7" aria-label="Вписать 7">7</button>
+        <button type="button" class="key" data-digit="8" aria-label="Вписать 8">8</button>
+        <button type="button" class="key" data-digit="9" aria-label="Вписать 9">9</button>
+        <button type="button" class="key key-erase" id="eraseKey" aria-label="Стереть цифру в выбранной клетке">
+          <svg class="icon icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-erase"></use></svg>
+        </button>
+      </div>
+
+      <div class="game-actions">
+        <button type="button" id="newGameBtn" class="btn btn-primary">Новая игра</button>
+        <button type="button" id="clearBtn" class="btn btn-secondary">Очистить</button>
+      </div>
+
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <!-- ============ ЗАГРУЗКА ============ -->
+  <div id="loading" class="loading" role="status" aria-live="polite" hidden>
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loadingTitle" class="loading-title">Генерирую новое поле…</div>
+      <div id="loadingText" class="loading-text">Проверяю, что решение единственное</div>
+    </div>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО / НИЖНЯЯ ПАНЕЛЬ ============ -->
+  <div id="modalRoot" class="modal-root" hidden>
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+      <div id="modalIcon" class="modal-icon" aria-hidden="true"></div>
+      <h2 id="modalTitle" class="modal-title"></h2>
+      <p id="modalText" class="modal-text"></p>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+</body>
+</html>

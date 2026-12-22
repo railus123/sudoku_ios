@@ -1,0 +1,1370 @@
+/* Судоку для iPhone — мобильная PWA.
+ * Палитра и типографика продолжают оформление оригинального sudoku.py.
+ */
+
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --faint: #9ca3af;
+  --accent: #1a56db;
+  --accent-dark: #1742a8;
+  --accent-soft: #eef4ff;
+  --line: #d9dee7;
+  --line-soft: #e6e9ef;
+  --peer: #eef3fb;
+  --same: #dbe7fb;
+  --selected: #c7dcfb;
+  --cage: #d9e6fb;
+  --error: #dc2626;
+  --win: #15803d;
+  --warning: #b45309;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  height: 100%;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid rgba(26, 86, 219, 0.42);
+  outline-offset: 2px;
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
+.icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* ============================== ОБЩЕЕ ============================== */
+
+#app {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.screen {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+
+/* ============================== ПРИВЕТСТВИЕ ============================== */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(18px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px));
+  background:
+    radial-gradient(720px 380px at 50% -110px, #e1ecff 0%, rgba(225, 236, 255, 0) 72%),
+    var(--bg);
+}
+
+.welcome-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 468px;
+  margin-top: auto;
+  margin-bottom: auto;
+  animation: fadeUp 0.32s ease both;
+}
+
+.welcome-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.brand-tile {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 11px;
+  padding: 7px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #2f73f5 0%, #1742a8 100%);
+  box-shadow: 0 8px 20px rgba(26, 86, 219, 0.25);
+}
+
+.brand-tile span {
+  border-radius: 2.5px;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.brand-tile span.brand-accent {
+  background: #ffffff;
+}
+
+.welcome-header h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.8px;
+}
+
+.welcome-subtitle {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Продолжение сохранённой партии */
+.continue-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  border: 1.5px solid #bfd4ff;
+  border-radius: 17px;
+  background: linear-gradient(160deg, #eef4ff 0%, #ffffff 100%);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(26, 86, 219, 0.08);
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.continue-card:active {
+  transform: scale(0.985);
+}
+
+.continue-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(26, 86, 219, 0.24);
+}
+
+.continue-icon .icon {
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+}
+
+.continue-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.continue-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.continue-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.continue-arrow {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+/* Карточки режимов */
+.mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mode-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.mode-card:active {
+  transform: scale(0.985);
+  background: #fbfdff;
+}
+
+.mode-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 98px;
+  align-self: flex-start;
+  width: 98px;
+  height: 98px;
+  padding: 5px;
+  border-radius: 17px;
+  background: linear-gradient(150deg, #edf3ff 0%, #f8fbff 100%);
+}
+
+.preview-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font);
+}
+
+.mode-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+
+.mode-title {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.25px;
+}
+
+.mode-rules {
+  color: var(--muted);
+  font-size: 12.8px;
+  font-weight: 450;
+  line-height: 1.42;
+}
+
+.play-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  padding: 7px 11px 7px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 4px 10px rgba(26, 86, 219, 0.22);
+}
+
+.play-pill .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Установка приложения */
+.install-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.install-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
+  font-size: 12.3px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.install-hint .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+
+.install-hint b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.install-btn {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1.5px solid #bfd4ff;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.install-btn:active {
+  background: var(--accent-soft);
+}
+
+.welcome-note {
+  margin: 16px 0 0;
+  color: var(--faint);
+  font-size: 11.5px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ============================== ИГРА ============================== */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(6px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+  background: var(--bg);
+  overflow-x: hidden;
+}
+
+.game-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 480px;
+  min-height: 44px;
+  flex: 0 0 auto;
+}
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.icon-btn .icon {
+  width: 25px;
+  height: 25px;
+}
+
+.icon-btn:active {
+  background: #dfe3ea;
+  color: var(--ink);
+  transform: scale(0.94);
+}
+
+.game-heading {
+  min-width: 0;
+}
+
+.game-heading h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.35px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.game-meta {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.game-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 62px;
+  padding-left: 6px;
+}
+
+.timer {
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lives {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 15px;
+  color: var(--error);
+}
+
+.heart {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.heart.empty {
+  fill: none;
+  stroke: #cbd2dd;
+  stroke-width: 2.2;
+}
+
+/* Переключатель сложности / подсказка киллера */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  margin: 4px 0 6px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #e7ebf1;
+}
+
+.seg-btn {
+  height: 31px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seg-btn.active {
+  background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+
+.killer-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  height: 37px;
+  margin: 4px 0 6px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #eaeff7;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Поле */
+.board-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Занимает свободное место по высоте: поле остаётся по центру, а клавиатура — внизу, под большой палец. */
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 480px;
+  padding: 2px 0 10px;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  /* На невысоких экранах поле чуть уменьшается, чтобы всё помещалось без прокрутки. */
+  width: min(100%, calc(100vh - 300px));
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@supports (height: 100dvh) {
+  .board {
+    width: min(100%, calc(100dvh - 300px));
+  }
+}
+
+.board.solved {
+  border-color: var(--win);
+  box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1), 0 8px 22px rgba(21, 128, 61, 0.14);
+}
+
+.cells {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cell.peer {
+  background: var(--peer);
+}
+
+.cell.same {
+  background: var(--same);
+}
+
+.cell.cage-mate {
+  background: var(--cage);
+}
+
+.cell.selected {
+  background: var(--selected);
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.cell:focus-visible {
+  z-index: 1;
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.cell-value {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: var(--accent);
+  font-size: clamp(18px, 5.6vw, 28px);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell.given .cell-value {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.cell.wrong .cell-value,
+.cell.conflict .cell-value {
+  color: var(--error);
+}
+
+.cell-cage-sum {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 1;
+  color: #374151;
+  font-size: clamp(9px, 2.55vw, 11.5px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.cell-cage-sum.ok {
+  color: var(--win);
+}
+
+.cell-cage-sum.bad {
+  color: var(--error);
+}
+
+.board-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.grid-thin {
+  stroke: #c9cfd8;
+  stroke-width: 1.1px;
+}
+
+.board.killer .grid-thin {
+  stroke: #e2e6ed;
+}
+
+.grid-thick {
+  stroke: #1f2937;
+  stroke-width: 2.2px;
+}
+
+.cage-dashed {
+  stroke: #4b5563;
+  stroke-width: 1.35px;
+  stroke-dasharray: 4 3;
+  opacity: 0.92;
+}
+
+.cage-selected {
+  stroke: var(--accent);
+  stroke-width: 2.2px;
+}
+
+/* Анимации ввода */
+.cell-value.pop {
+  animation: valuePop 0.2s ease-out;
+}
+
+.cell.shake .cell-value {
+  animation: cellShake 0.32s ease-in-out;
+}
+
+/* Цифровая клавиатура */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid #dfe4ec;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 1.5px rgba(15, 23, 42, 0.06);
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease, transform 0.07s ease, box-shadow 0.1s ease;
+}
+
+.key:active {
+  transform: scale(0.95);
+  border-color: #a9c4f4;
+  background: var(--selected);
+  box-shadow: none;
+}
+
+.key.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(26, 86, 219, 0.22);
+}
+
+.key.active:active {
+  background: var(--accent-dark);
+}
+
+.key-erase {
+  border-color: transparent;
+  background: #edf0f5;
+  color: var(--muted);
+  box-shadow: none;
+}
+
+.key-erase:active {
+  border-color: transparent;
+  background: #dbe1ea;
+  color: var(--ink);
+}
+
+.key-erase .icon {
+  width: 23px;
+  height: 23px;
+}
+
+/* Кнопки под полем */
+.game-actions {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 7px;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 13px;
+  font-family: var(--font);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s ease, background-color 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.975);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(26, 86, 219, 0.22);
+}
+
+.btn-primary:active {
+  background: var(--accent-dark);
+}
+
+.btn-secondary {
+  background: #e8ebf0;
+  color: var(--ink);
+}
+
+.btn-secondary:active {
+  background: #dbe0e8;
+}
+
+.btn-danger {
+  background: var(--error);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(220, 38, 38, 0.18);
+}
+
+.btn-danger:active {
+  background: #b91c1c;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  min-height: 18px;
+  margin-top: 6px;
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.status.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.status.warning {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.status.info {
+  color: var(--muted);
+}
+
+.status.success {
+  color: var(--win);
+  font-weight: 600;
+}
+
+/* ============================== ЗАГРУЗКА ============================== */
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(244, 245, 247, 0.84);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.15s ease both;
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 310px;
+  padding: 22px 24px 20px;
+  border-radius: 20px;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  border: 3px solid #d9e5ff;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+.loading-title {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.loading-text {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* ============================== МОДАЛЬНОЕ ОКНО ============================== */
+
+.modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.44);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.2s ease both;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 24px);
+  padding: 22px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  border-radius: 24px 24px 0 0;
+  background: #ffffff;
+  text-align: center;
+  box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.2);
+  animation: sheetUp 0.28s cubic-bezier(0.2, 0.85, 0.3, 1) both;
+}
+
+.modal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+}
+
+.modal-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.modal-icon.win {
+  background: #e7f6ec;
+  color: var(--win);
+}
+
+.modal-icon.danger {
+  background: #fdecec;
+  color: var(--error);
+}
+
+.modal-icon.info {
+  background: #eaf1ff;
+  color: var(--accent);
+}
+
+.modal-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.35px;
+}
+
+.modal-text {
+  max-width: 340px;
+  margin: 8px auto 0;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.modal-actions .btn {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 15px;
+  font-size: 16px;
+}
+
+/* ============================== АДАПТИВ ============================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .continue-card:hover {
+    border-color: #9ebcf7;
+  }
+
+  .mode-card:hover {
+    border-color: #b9ccf3;
+    background: #fbfdff;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 12px 28px rgba(26, 86, 219, 0.1);
+  }
+
+  .icon-btn:hover {
+    background: #e8ebf0;
+    color: var(--ink);
+  }
+
+  .seg-btn:not(.active):hover {
+    color: var(--ink);
+  }
+
+  .key:hover {
+    border-color: #c4d3f2;
+    background: #fbfdff;
+  }
+
+  .key.active:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  .key-erase:hover {
+    border-color: transparent;
+    background: #e4e8ef;
+    color: var(--ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-dark);
+  }
+
+  .btn-secondary:hover {
+    background: #dde2e9;
+  }
+
+  .btn-danger:hover {
+    background: #b91c1c;
+  }
+
+  .install-btn:hover {
+    background: var(--accent-soft);
+  }
+}
+
+@media (min-width: 700px) {
+  .welcome {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .welcome-inner {
+    max-width: 486px;
+  }
+
+  .mode-card {
+    padding: 14px;
+  }
+
+  .mode-preview {
+    flex-basis: 108px;
+    width: 108px;
+    height: 108px;
+  }
+
+  .mode-rules {
+    font-size: 13.2px;
+  }
+
+  .modal-root {
+    align-items: center;
+  }
+
+  .modal-card {
+    width: calc(100% - 32px);
+    max-width: 400px;
+    margin: 16px;
+    padding-bottom: 22px;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+    animation: modalIn 0.22s ease both;
+  }
+}
+
+@media (max-width: 359px) {
+  .welcome {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .welcome-header {
+    margin-bottom: 13px;
+  }
+
+  .brand-tile {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+    padding: 6px;
+  }
+
+  .welcome-header h1 {
+    font-size: 31px;
+  }
+
+  .mode-list {
+    gap: 9px;
+  }
+
+  .mode-card {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .mode-preview {
+    flex-basis: 84px;
+    width: 84px;
+    height: 84px;
+    border-radius: 14px;
+  }
+
+  .mode-title {
+    font-size: 16px;
+  }
+
+  .mode-rules {
+    font-size: 12.2px;
+    line-height: 1.38;
+  }
+
+  .play-pill {
+    padding: 6px 10px 6px 12px;
+    font-size: 13px;
+  }
+
+  .game-heading h1 {
+    font-size: 20px;
+  }
+
+  .key {
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .board-area {
+    padding-bottom: 8px;
+  }
+
+  .game-actions {
+    margin-top: 6px;
+  }
+
+  .status {
+    margin-top: 4px;
+  }
+}
+
+/* В альбомной ориентации на телефоне не сжимаем поле до крошечного размера:
+   страница просто прокручивается. В установленном PWA ориентация — портрет. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .board {
+    width: min(100%, 480px);
+  }
+
+  .game {
+    padding-bottom: 18px;
+  }
+}
+
+/* Бесплатный хостинг ship.page показывает в правом нижнем углу плашку
+   «Hosted on ship.page». Когда она есть (класс has-bottom-overlay ставит
+   app.js), оставляем под неё место, чтобы плашка не перекрывала кнопки,
+   поле статуса и кнопки нижней панели. На своём хостинге, локально и после
+   закрытия плашки отступы остаются обычными. */
+@media (max-width: 1023px) {
+  html.has-bottom-overlay .welcome {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.has-bottom-overlay .game {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.has-bottom-overlay .modal-card {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ============================== АНИМАЦИИ ============================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0.7; transform: translateY(28px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes valuePop {
+  0% { transform: translateY(0.5px) scale(0.55); }
+  68% { transform: translateY(0.5px) scale(1.14); }
+  100% { transform: translateY(0.5px) scale(1); }
+}
+
+@keyframes cellShake {
+  15% { transform: translateX(-2px); }
+  30% { transform: translateX(2px); }
+  45% { transform: translateX(-2.5px); }
+  60% { transform: translateX(2.5px); }
+  75% { transform: translateX(-1.5px); }
+  100% { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-inner,
+  .loading,
+  .modal-backdrop,
+  .modal-card,
+  .cell-value.pop,
+  .cell.shake .cell-value {
+    animation: none !important;
+  }
+
+  .mode-card,
+  .continue-card,
+  .key,
+  .btn,
+  .icon-btn,
+  .seg-btn,
+  .board {
+    transition: none !important;
+  }
+}
